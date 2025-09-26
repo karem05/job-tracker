@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter une Candidature</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container my-4">
+    <h2>Nouvelle Candidature</h2>
+    <hr>
+
+    <!--/*@thymesVar id="job" type="com.hamza.job_tracker.entity.Job"*/-->
+    <!--/*@thymesVar id="allEntreprises" type="java.util.List<com.hamza.job_tracker.entity.Entreprise>"*/-->
+    <!--/*@thymesVar id="allStatuses" type="com.hamza.job_tracker.enums.JobStatus[]"*/-->
+
+    <!-- On ajoute un id au formulaire pour le cibler en JavaScript -->
+    <form id="jobForm" action="#" th:action="@{/saveJob}" th:object="${job}" method="POST">
+        <div class="mb-3">
+            <label for="nom" class="form-label">Nom du poste</label>
+            <input type="text" th:field="*{nom}" id="nom" class="form-control" required>
+        </div>
+
+        <!-- NOUVEAU : Champ description pour l'offre -->
+        <div class="mb-3">
+            <label for="jobDescription" class="form-label">Description de l'offre</label>
+            <textarea class="form-control" th:field="*{description}" id="jobDescription" rows="4"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label for="entreprise" class="form-label">Choisir une entreprise existante</label>
+            <!-- On enlève 'required' d'ici car le choix est optionnel -->
+            <select th:field="*{entreprise}" id="entreprise" class="form-select">
+                <option value="">-- Optionnel --</option>
+                <option th:each="ent : ${allEntreprises}" th:value="${ent.id}" th:text="${ent.nom}"></option>
+            </select>
+        </div>
+
+        <div class="border p-3 mb-3">
+            <h5>Ou créer une nouvelle entreprise (obligatoire si aucune n'est choisie)</h5>
+            <div class="mb-3">
+                <label for="newEntrepriseNom" class="form-label">Nom de la nouvelle entreprise</label>
+                <input type="text" th:field="*{entreprise.nom}" id="newEntrepriseNom" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="newEntrepriseSecteur" class="form-label">Secteur</label>
+                <input type="text" th:field="*{entreprise.secteur}" id="newEntrepriseSecteur" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="newEntrepriseDescription" class="form-label">Description de l'entreprise</label>
+                <textarea class="form-control" th:field="*{entreprise.description}" id="newEntrepriseDescription" rows="3"></textarea>
+            </div>
+
+            <!-- NOUVEAUX CHAMPS AJOUTÉS CI-DESSOUS -->
+            <div class="mb-3">
+                <label for="newEntrepriseAdresse" class="form-label">Adresse</label>
+                <input type="text" th:field="*{entreprise.adresse}" id="newEntrepriseAdresse" class="form-control">
+            </div>
+            <!-- Dans la section "Ou créer une nouvelle entreprise" -->
+
+            <div class="mb-3">
+                <label for="newEntrepriseTelephone" class="form-label">Numéro de téléphone</label>
+                <!-- Pas de 'required' ici -->
+                <input type="text" th:field="*{entreprise.telephone}" id="newEntrepriseTelephone" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="newEntrepriseEmail" class="form-label">Email de contact</label>
+                <!-- On enlève 'required' s'il y en avait un -->
+                <input type="email" th:field="*{entreprise.email}" id="newEntrepriseEmail" class="form-control">
+            </div>
+        </div>
+
+        <!-- Dans new_job_form.html, juste avant la date de candidature -->
+
+        <div class="mb-3">
+            <label for="dateLancement" class="form-label">Date de lancement de l'offre</label>
+            <input type="date" th:field="*{dateLancement}" id="dateLancement" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="dateCandidature" class="form-label">Date de candidature</label>
+            <input type="date" th:field="*{dateCandidature}" id="dateCandidature" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label for="status" class="form-label">Statut</label>
+            <select th:field="*{status}" id="status" class="form-select" required>
+                <option th:each="s : ${allStatuses}" th:value="${s}" th:text="${s.displayName}"></option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="siteRecommandation" class="form-label">Site de l'offre (LinkedIn, etc.)</label>
+            <input type="text" th:field="*{siteRecommandation}" id="siteRecommandation" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label for="urlOffre" class="form-label">URL de l'offre</label>
+            <input type="url" th:field="*{urlOffre}" id="urlOffre" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-success">Enregistrer</button>
+        <a th:href="@{/}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+
+<!-- ======================= SCRIPT JAVASCRIPT ======================= -->
+<script>
+    // On attend que le formulaire soit soumis
+    document.getElementById('jobForm').addEventListener('submit', function(event) {
+        // On récupère les valeurs des deux champs importants
+        const entrepriseExistante = document.getElementById('entreprise').value;
+        const nouvelleEntrepriseNom = document.getElementById('newEntrepriseNom').value;
+
+        // Si la liste déroulante n'a pas été utilisée ET que le champ pour le nom de la nouvelle entreprise est vide...
+        if (entrepriseExistante === '' && nouvelleEntrepriseNom.trim() === '') {
+            // ... on affiche une alerte
+            alert("Veuillez choisir une entreprise existante OU en créer une nouvelle en renseignant son nom.");
+            // ... et on empêche l'envoi du formulaire
+            event.preventDefault();
+        }
+    });
+</script>
+<!-- ================================================================= -->
+
+</body>
+</html>
